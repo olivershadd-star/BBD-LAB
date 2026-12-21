@@ -4,6 +4,7 @@
 #include "LightDsp.h"
 #include "FxRackDsp.h"
 #include "TapeDsp.h"
+#include "BbdLab.h"
 #include "KickDsp.h"
 #pragma once
 #include "RackTypes.h"
@@ -871,6 +872,7 @@ public:
         granular.prepare(sr);
         light.prepare(sr);
         tape.prepare(sr);
+        lab.prepare(sr);
         kick.prepare(sr);
         fx.prepare(sr);
         slew = 1 - std::exp(-1 / (sr * .01));
@@ -883,6 +885,7 @@ public:
         granular.reset();
         light.reset();
         tape.reset();
+        lab.reset();
         kick.reset();
         fx.reset();
         grainSleeping = false;
@@ -903,6 +906,10 @@ public:
         // DERIVE ne traite pas le son : le moteur de la voix lit ses reglages (Engine.h).
         if (type == Module::Drift)
             return;
+        if (type == Module::BbdCore || type == Module::FilterLab) {
+            lab.configure(p, first || changed);
+            return;
+        }
         if (type == Module::Tape) {
             tape.configure(p, first || changed);
             return;
@@ -953,6 +960,8 @@ public:
             return fx.next(x);
         if (type == Module::Drift)
             return x;
+        if (type == Module::BbdCore || type == Module::FilterLab)
+            return lab.next(x);
         if (type == Module::Tape)
             return tape.next(x);
         if (type == Module::Kick)
@@ -993,6 +1002,7 @@ private:
     GranularV2 granular;
     LightDsp light;
     TapeDsp tape;
+    BbdLab lab;
     KickDsp kick;
     FxRackDsp fx;
     int type = 0;
@@ -1014,6 +1024,10 @@ inline double rackTailSeconds(const RackConfig& r) {
                 seconds += 1;
             if (p.type == Module::SurgeCombulator)
                 seconds += 4;
+            if (p.type == Module::BbdCore)
+                seconds += p.life[bb_feedback] != 0 ? 20 : p.life[bb_stages] / 300.;
+            if (p.type == Module::FilterLab)
+                seconds += .3;
             if (p.type == Module::Tape)
                 seconds += TapeDsp::centerSeconds * 2;
             if (p.type == Module::Kick)

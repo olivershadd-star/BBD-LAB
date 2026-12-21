@@ -105,6 +105,8 @@ inline double driftStartPhase(const LifeParameters& l, const DriftState& s) {
 }
 // Poids d'un reglage : 0 = ne bouge jamais (reglages en crans), moins pour les reglages sensibles.
 inline double driftWeight(const RackField& f) {
+    if (std::strcmp(f.id, "bb_stages") == 0 || std::strcmp(f.id, "bb_feedback") == 0)
+        return 0;
     if (f.step >= 1 && (f.max - f.min) / f.step <= 64)
         return 0;
     auto has = [&](const char* key) {

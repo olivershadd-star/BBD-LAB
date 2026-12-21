@@ -1,0 +1,151 @@
+#pragma once
+#include "RackTypes.h"
+#include <cmath>
+
+namespace anks {
+// Stereo state-variable section. Each channel has independent integrators.
+struct LabSection {
+    struct State {
+        double s1 = 0, s2 = 0;
+    } l, r;
+    double g = 0, k = 0, a = 0;
+    void tune(double hz, double rate, double damping) {
+        g = std::tan(3.141592653589793 * std::clamp(hz / rate, .00001, .45));
+        k = damping;
+        a = 1 / (1 + g * (g + k));
+    }
+    double tick(double x, State& s, int mode, double amount) {
+        const double band = a * (s.s1 + g * (x - s.s2));
+        const double low = s.s2 + g * band;
+        s.s1 = 2 * band - s.s1;
+        s.s2 = 2 * low - s.s2;
+        if (mode == 0)
+            return low;
+        return x - k * band * amount - (mode == 1 ? low : 0);
+    }
+    Stereo process(Stereo x, int mode, double amount = 1) {
+        return {tick(x.left, l, mode, amount), tick(x.right, r, mode, amount)};
+    }
+};
+
+class BbdLab {
+    static constexpr double tau = 6.283185307179586;
+    std::vector<Stereo> queue;
+    int count = 0, head = 0, filled = 0;
+    double sr = 48000, phase = 0, oscillator = 0, rate = 0, depth = 0;
+    double clock = 0, target = 0, feedback = 0, tone = 0, smooth = 0;
+    double wet = 0, gain = 1, wetTarget = 0, gainTarget = 1;
+    Stereo previous{}, held{}, memory{};
+    bool transport = false;
+    LabSection hp[4], lp[4], notch;
+    int highCount = 0, lowCount = 0;
+    double amount = 0;
+
+    static Stereo blend(Stereo a, Stereo b, double t) {
+        return {a.left + t * (b.left - a.left), a.right + t * (b.right - a.right)};
+    }
+    static double limit(double x) {
+        return std::abs(x) < .8 ? x : std::copysign(.8 + .2 * std::tanh((std::abs(x) - .8) * 5), x);
+    }
+    void capture(Stereo x, double alpha) {
+        const auto old = filled < count ? Stereo{} : queue[size_t(head)];
+        if (feedback != 0) {
+            x.left = limit(x.left + memory.left * feedback);
+            x.right = limit(x.right + memory.right * feedback);
+        }
+        queue[size_t(head)] = x;
+        head = (head + 1) % count;
+        filled = std::min(count, filled + 1);
+        held = old;
+        memory = blend(memory, old, alpha);
+    }
+    Stereo shift(Stereo x) {
+        clock += smooth * (target - clock);
+        const double hz = clock * (1 + depth * std::sin(oscillator));
+        oscillator += rate;
+        if (oscillator >= tau)
+            oscillator -= tau;
+        const double step = hz / sr;
+        const double alpha = 1 - std::exp(-tau * tone / hz);
+        Stereo y{};
+        double last = 0;
+        phase += step;
+        while (phase >= 1) {
+            phase -= 1;
+            const double t = 1 - phase / step;
+            y.left += (t - last) * held.left;
+            y.right += (t - last) * held.right;
+            capture(blend(previous, x, t), alpha);
+            last = t;
+        }
+        previous = x;
+        y.left += (1 - last) * held.left;
+        y.right += (1 - last) * held.right;
+        return y;
+    }
+    void tuneBank(LabSection* bank, int& size, double stages, double hz) {
+        const int next = std::clamp(int(std::round(stages)), 1, 4);
+        for (int i = 0; i < next; ++i) {
+            if (i >= size)
+                bank[i] = {};
+            bank[i].tune(hz, sr, 2 * std::cos(tau * (2 * i + 1) / (8 * next)));
+        }
+        size = next;
+    }
+    Stereo sculpt(Stereo x) {
+        for (int i = 0; i < highCount; ++i)
+            x = hp[i].process(x, 1);
+        for (int i = 0; i < lowCount; ++i)
+            x = lp[i].process(x, 0);
+        return notch.process(x, 2, amount);
+    }
+
+public:
+    void prepare(double sampleRate) {
+        sr = sampleRate;
+        smooth = 1 - std::exp(-500 / sr);
+        queue.resize(2048);
+        reset();
+    }
+    void reset() {
+        head = filled = highCount = lowCount = 0;
+        previous = held = memory = {};
+        phase = oscillator = 0;
+        notch = {};
+    }
+    void configure(const RackParameters& p, bool first) {
+        const auto& v = p.life;
+        transport = p.type == Module::BbdCore;
+        const int length = std::clamp(int(std::round(v[bb_stages] / 2)), 64, 2048);
+        if (first || (transport && count != length))
+            reset();
+        count = length;
+        wetTarget = p.on ? p.mix : 0;
+        gainTarget = p.on ? std::pow(10., p.level / 20) : 1;
+        target = 1000 * std::clamp(v[bb_clock], 1., 200.);
+        if (first) {
+            clock = target;
+            wet = wetTarget;
+            gain = gainTarget;
+        }
+        if (transport) {
+            rate = tau * v[bb_rate] / sr;
+            depth = .01 * std::clamp(v[bb_depth], 0., 85.);
+            feedback = std::clamp(v[bb_feedback], -.9999, .9999);
+            tone = v[bb_tone];
+        } else {
+            tuneBank(hp, highCount, v[fl_hs], v[fl_hp]);
+            tuneBank(lp, lowCount, v[fl_ls], v[fl_lp]);
+            notch.tune(v[fl_freq], sr, .5);
+            amount = 1 - std::pow(10., v[fl_cut] / 20);
+        }
+    }
+    Stereo next(Stereo x) {
+        const auto y = transport ? shift(x) : sculpt(x);
+        wet += smooth * (wetTarget - wet);
+        gain += smooth * (gainTarget - gain);
+        const auto z = blend(x, y, wet);
+        return {gain * z.left, gain * z.right};
+    }
+};
+} // namespace anks

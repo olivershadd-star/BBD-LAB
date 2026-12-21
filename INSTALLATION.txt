@@ -1,9 +1,11 @@
-MODULAR 1.14.0 — WINDOWS x64 — VERSION EXPERIMENTALE
+BBD LAB 1.16.9 — WINDOWS x64
+
+Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
 
 SANS INSTALLATION
 1. Telecharger MODULAR-Windows-x64.zip depuis Releases / derniere version.
 2. Clic droit : Extraire tout.
-3. Lancer Standalone/Modular.exe. Aucun installateur, hote ou compte requis.
+3. Lancer Standalone/BBD Lab.exe. Aucun installateur, hote ou compte requis.
 4. Choisir la sortie audio dans les reglages de l'application si necessaire.
 5. Importer un WAV ou choisir Oscillateur a morphing, puis cliquer PLAY.
 
@@ -17,7 +19,7 @@ VELO : velocite. Hauteur d'origine remet le pas a zero. Les WAV non boucles
 peuvent aller jusqu'au bout dans le budget de polyphonie choisi.
 
 VST3 DANS UN HOTE
-Copier le dossier Modular.vst3 dans C:\Program Files\Common Files\VST3
+Copier le dossier BBD Lab.vst3 dans C:\Program Files\Common Files\VST3
 puis relancer l'analyse des plugins dans l'hote.
 
 23 modules disponibles dans huit cases. Les boutons ... ouvrent tous les

@@ -198,6 +198,24 @@ inline std::array<ParameterTarget, 8> mainTargets(RackParameters& p) {
                     D{&p.life[dr_spread], nullptr, &lifeFields[dr_spread]},
                     {},
                     {}};
+        case Module::BbdCore:
+            return {D{&p.life[bb_clock], nullptr, &lifeFields[bb_clock]},
+                    D{&p.life[bb_rate], nullptr, &lifeFields[bb_rate]},
+                    D{&p.life[bb_depth], nullptr, &lifeFields[bb_depth]},
+                    D{&p.life[bb_stages], nullptr, &lifeFields[bb_stages]},
+                    D{&p.life[bb_feedback], nullptr, &lifeFields[bb_feedback]},
+                    D{&p.life[bb_tone], nullptr, &lifeFields[bb_tone]},
+                    D{&p.mix, nullptr, &rackFields[1]},
+                    D{&p.level, nullptr, &rackFields[2]}};
+        case Module::FilterLab:
+            return {D{&p.life[fl_hp], nullptr, &lifeFields[fl_hp]},
+                    D{&p.life[fl_lp], nullptr, &lifeFields[fl_lp]},
+                    D{&p.life[fl_hs], nullptr, &lifeFields[fl_hs]},
+                    D{&p.life[fl_ls], nullptr, &lifeFields[fl_ls]},
+                    D{&p.life[fl_freq], nullptr, &lifeFields[fl_freq]},
+                    D{&p.life[fl_cut], nullptr, &lifeFields[fl_cut]},
+                    D{&p.mix, nullptr, &rackFields[1]},
+                    D{&p.level, nullptr, &rackFields[2]}};
         case Module::Tape:
             return {D{&p.life[tp_push], nullptr, &lifeFields[tp_push]},
                     D{&p.life[tp_warmth], nullptr, &lifeFields[tp_warmth]},

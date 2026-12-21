@@ -1,4 +1,6 @@
-# Modular 1.16.8 — Mode d'emploi
+# BBD Lab 1.16.9 · MODULAR expérimental
+
+Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
 
 ## Source ZCR — moteur RMC7 (1.16.8)
 
@@ -317,11 +319,11 @@ coupee, double-clic = 0 dB).
 
 ## Demarrer sans installation
 
-Extraire entierement le ZIP Windows, puis ouvrir `Standalone/Modular.exe`.
+Extraire entierement le ZIP Windows, puis ouvrir `Standalone/BBD Lab.exe`.
 Aucun hote, compte, connexion Internet ou clavier MIDI n'est necessaire pour jouer
 la ligne de sequence. Choisir une sortie audio dans les reglages de l'application
 si necessaire. Les pilotes audio deja disponibles sur Windows conviennent pour un
-premier essai. Pour Ableton ou un autre hote, copier le dossier `Modular.vst3`
+premier essai. Pour Ableton ou un autre hote, copier le dossier `BBD Lab.vst3`
 dans le dossier VST3 du systeme, puis relancer l'analyse des plugins.
 
 ## Deux entrees sonores

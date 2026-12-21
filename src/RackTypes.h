@@ -41,7 +41,9 @@ enum class ModuleType : int {
     Tape,
     Kick,
     Control1,
-    Control2
+    Control2,
+    BbdCore,
+    FilterLab
 };
 
 // Module numbers, stored as int in RackParameters::type and in the plug-in parameters.
@@ -79,7 +81,10 @@ inline constexpr int Kick = int(ModuleType::Kick);
 inline constexpr int Control1 = int(ModuleType::Control1);
 inline constexpr int Control2 = int(ModuleType::Control2);
 // Dernier type de module (a mettre a jour quand un module est ajoute en fin de liste).
-inline constexpr int Last = Control2;
+inline constexpr int BbdCore = int(ModuleType::BbdCore);
+inline constexpr int FilterLab = int(ModuleType::FilterLab);
+inline constexpr int Last = FilterLab;
+static_assert(BbdCore == bbdGroup && FilterLab == filterLabGroup);
 } // namespace Module
 static_assert(Module::Drift == lifeDriftGroup && Module::Tape == lifeTapeGroup &&
               Module::Kick == lifeKickGroup);

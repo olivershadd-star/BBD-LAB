@@ -1,0 +1,55 @@
+#include "Engine.h"
+#include <stdexcept>
+using namespace anks;
+static void check(bool ok) {
+    if (!ok)
+        throw std::runtime_error("BBD LAB regression");
+}
+static double response(double hz, int stages) {
+    RackParameters p;
+    p.type = Module::FilterLab;
+    p.mix = 1;
+    p.on = true;
+    p.life[fl_hp] = 200;
+    p.life[fl_hs] = stages;
+    BbdLab f;
+    f.prepare(48000);
+    f.configure(p, true);
+    double energy = 0;
+    for (int i = 0; i < 48000; ++i) {
+        auto y = f.next({std::sin(6.283185307 * hz * i / 48000), 0});
+        check(y.right == 0);
+        if (i >= 24000)
+            energy += y.left * y.left;
+    }
+    return energy;
+}
+static void transport(double sr) {
+    StereoRackModule rack;
+    rack.prepare(sr);
+    RackParameters p;
+    p.type = Module::BbdCore;
+    p.on = true;
+    p.mix = 1;
+    rack.configure(p, 440, 120, 0, true);
+    int first = -1;
+    for (int i = 0; i < sr; ++i) {
+        auto y = rack.next({i < sr * .003 ? .5 : 0, 0});
+        check(y.right == 0 && std::isfinite(y.left));
+        if (first < 0 && y.left > 0)
+            first = i;
+    }
+    check(std::abs(first / sr - .064) < .0002);
+    p.life[bb_depth] = 85;
+    p.life[bb_feedback] = -.9999;
+    p.life[bb_clock] = 200;
+    rack.configure(p, 440, 120, 0);
+    for (int i = 0; i < sr; ++i)
+        check(std::abs(rack.next({.25, 0}).left) <= 1.001);
+}
+int main() {
+    for (auto sr : {44100, 48000, 96000})
+        transport(sr);
+    check(response(50, 4) < response(50, 1) * .001);
+    check(response(1000, 4) > 11000);
+}

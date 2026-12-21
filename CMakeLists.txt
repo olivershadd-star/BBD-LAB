@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Modular VERSION 1.16.8 LANGUAGES C CXX)
+project(Modular VERSION 1.16.9 LANGUAGES C CXX)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(CMAKE_CXX_STANDARD 20)
 add_compile_definitions(FMT_HEADER_ONLY=1 SIMDE_UNAVAILABLE=1 _USE_MATH_DEFINES=1)
@@ -30,7 +30,7 @@ target_include_directories(bench_performance PRIVATE src)
 add_executable(test_bounce tests/test_bounce.cpp)
 target_include_directories(test_bounce PRIVATE src)
 add_test(NAME bounce COMMAND test_bounce)
-foreach(case master mixer factory_bank drawing_curve)
+foreach(case bbd_lab master mixer factory_bank drawing_curve)
  add_executable(test_${case} tests/test_${case}.cpp)
  target_include_directories(test_${case} PRIVATE src)
  add_test(NAME ${case} COMMAND test_${case})
@@ -171,8 +171,8 @@ if(ANKS_BUILD_PLUGIN)
  add_test(NAME plugin COMMAND test_plugin)
  juce_add_plugin(Modular COMPANY_NAME "ANKS" IS_SYNTH TRUE
   NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT FALSE IS_MIDI_EFFECT FALSE
-  PLUGIN_MANUFACTURER_CODE Anks PLUGIN_CODE Arlc FORMATS VST3 Standalone
-  PRODUCT_NAME "Modular" COPY_PLUGIN_AFTER_BUILD FALSE)
+  PLUGIN_MANUFACTURER_CODE Anks PLUGIN_CODE BbLa BUNDLE_ID org.anks.bbdlab FORMATS VST3 Standalone
+  PRODUCT_NAME "BBD Lab" COPY_PLUGIN_AFTER_BUILD FALSE)
  target_sources(Modular PRIVATE plugin/PluginProcessor.cpp
  third_party/kinetakt/ui.cpp ${KINETAKT_SOURCES}
  third_party/rmc/Core/Params.cpp third_party/rmc/Engine/ToneEngine.cpp third_party/rmc/DSP/Wavetables.cpp third_party/rmc/TonePresets.cpp third_party/rmc/ZcrPresets.cpp plugin/PluginProcessor.h)

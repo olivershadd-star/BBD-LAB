@@ -1,4 +1,6 @@
-# ANKS LABS / MODULAR 1.16.8
+# BBD Lab 1.16.9 · MODULAR expérimental
+
+Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
 
 Nouveau 1.16.8 : **ZCR** devient la troisième source, à côté de **Wave** et des
 **Oscillateurs**. Le moteur TONE de la RMC7 joue ses **200 presets sombres originaux**,
@@ -61,7 +63,7 @@ Les moteurs existants et les identifiants historiques des paramètres sont conse
 
 [Versions](https://github.com/olivershadd-star/MODULAR/releases) · [Mode d’emploi](docs/MODE_EMPLOI.md) · [Compilation et tests](https://github.com/olivershadd-star/MODULAR/actions)
 
-Extraire entièrement le ZIP puis ouvrir **Standalone/Modular.exe**. Aucun installateur, hôte ou clavier MIDI n’est nécessaire. Choisir la sortie audio dans Options si nécessaire. Pour un hôte : copier le dossier Modular.vst3 dans `C:\Program Files\Common Files\VST3`, puis relancer son analyse des plugins.
+Extraire entièrement le ZIP puis ouvrir **Standalone/BBD Lab.exe**. Aucun installateur, hôte ou clavier MIDI n’est nécessaire. Choisir la sortie audio dans Options si nécessaire. Pour un hôte : copier le dossier BBD Lab.vst3 dans `C:\Program Files\Common Files\VST3`, puis relancer son analyse des plugins.
 
 ## Nouveau dans 1.16.2 : Clear, Play / Stop des oscillateurs, écrans A / B, volume des boucles
 

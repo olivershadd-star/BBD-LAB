@@ -13,7 +13,7 @@ class ModularProcessor final : public juce::AudioProcessor, private juce::Timer 
 public:
     ModularProcessor();
     ~ModularProcessor() override { stopTimer(); }
-    const juce::String getName() const override { return "Modular"; }
+    const juce::String getName() const override { return "BBD Lab"; }
     void prepareToPlay(double, int) override;
     void releaseResources() override {
         bounce.abort(anks::performance::BounceCapture::Interrupted);

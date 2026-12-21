@@ -706,6 +706,22 @@ void checkTenSlots() {
     check(p->rackChain()[0] == 0 && p->rackChain()[9] == 9, "old order did not reset the 10-slot chain");
 }
 // 1.12.3 : KICK se choisit, se sauvegarde, se pilote par macro et sonne sans source.
+void checkBbdLab() {
+    auto p = std::make_unique<ModularProcessor>();
+    p->setModuleType(0, Module::BbdCore);
+    p->setModuleType(1, Module::FilterLab);
+    set(*p, "m1_bb_clock", 3.2f);
+    set(*p, "m2_fl_hp", 160);
+    auto file = juce::File::getSpecialLocation(juce::File::tempDirectory)
+                    .getNonexistentChildFile("bbd", ".ankschain");
+    check(p->saveRecipe(file, false), "lab save");
+    auto q = std::make_unique<ModularProcessor>();
+    check(q->loadRecipe(file, false), "lab load");
+    check(q->moduleType(0) == Module::BbdCore && q->moduleType(1) == Module::FilterLab, "lab slots");
+    check(std::abs(get(*q, "m1_bb_clock") - 3.2f) < .002f, "lab clock");
+    check(get(*q, "m2_fl_hp") == 160, "lab filter");
+    file.deleteFile();
+}
 void checkKickModule() {
     auto p = std::make_unique<ModularProcessor>();
     auto q = std::make_unique<ModularProcessor>();
@@ -996,7 +1012,7 @@ void checkV18State(ModularProcessor& p, ModularProcessor& q) {
     check(p.saveRecipe(recipe, true, 0), "V2 granular recipe save");
     {
         auto saved = juce::XmlDocument::parse(recipe);
-        check(saved && saved->getIntAttribute("schema") == 13, "recipe schema is not 13");
+        check(saved && saved->getIntAttribute("schema") == 14, "recipe schema is not 14");
     }
     check(q.loadRecipe(recipe, true, 7) && q.moduleType(7) == 4 && get(q, "m8_grain_mode") == 3 &&
               get(q, "m8_grain_freeze") == 1 && std::abs(get(q, "m8_grain_scan") + .7f) < .0011,
@@ -1870,6 +1886,7 @@ int runTests() {
     checkDrawingEditorActions();
     checkDrawingMouse();
     checkBadDrawingState();
+    checkBbdLab();
     checkKickModule();
     checkTenSlots();
     checkChassisScreens();
@@ -2478,7 +2495,7 @@ int runTests() {
               "old full project inherited new controls");
     }
     // Six-slot identity, complete state, old raw orders and old schema-3 chains.
-    check(p->getName() == "Modular", "product name");
+    check(p->getName() == "BBD Lab", "product name");
     check(p->state.getParameter("m5_type")->getParameterIndex() >
               p->state.getParameter("fm_amp_sustain")->getParameterIndex(),
           "new slot inserted into old indices");

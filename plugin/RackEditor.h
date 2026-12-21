@@ -771,6 +771,8 @@ private:
         fxB.setVisible(t == Module::FxRack);
         swapFx.setVisible(t == Module::FxRack);
         role.setText(t == Module::Drift  ? "VIE : fait flotter la note et tous les modules"
+                     : t == Module::BbdCore ? "BBD : retour zero pour isoler le transport"
+                     : t == Module::FilterLab ? "FILTRE : pente 1 a 4 = 12 a 48 dB/oct."
                      : t == Module::Tape ? "COLORATION : bande, a placer en fin de chaine"
                      : t == Module::Kick ? "SOURCE : corps de kick a chaque note, la source se pose dessus"
                      : t == Module::Control1 ? "CONTROLE : suit l'ecran 1, ne touche pas au son"
@@ -873,6 +875,12 @@ private:
         if (t == Module::Kick) {
             rebuildKickControls(fields);
         }
+        if (t == Module::FilterLab) {
+            rebuildFilterLabControls(fields);
+        }
+        if (t == Module::BbdCore) {
+            rebuildBbdCoreControls(fields);
+        }
         const bool control = anks::isControl(t) && rebuildControlControls(fields);
         if (!control) {
             browse.setVisible(false);
@@ -940,6 +948,24 @@ private:
             selection.addItemList(juce::StringArray{"Lent", "Cible", "Retour"}, 1);
         if (t == Module::Tape)
             selection.addItemList(juce::StringArray{"3,75 po/s", "7,5 po/s", "15 po/s", "30 po/s"}, 1);
+    }
+
+    void rebuildBbdCoreControls(std::vector<std::pair<juce::String, juce::String>>& fields) {
+        fields = {{"bb_clock", "Horloge kHz"},
+                  {"bb_rate", "LFO Hz"},
+                  {"bb_depth", "LFO %"},
+                  {"bb_stages", "Etages"},
+                  {"bb_feedback", "Retour"},
+                  {"bb_tone", "Retour Hz"}};
+    }
+
+    void rebuildFilterLabControls(std::vector<std::pair<juce::String, juce::String>>& fields) {
+        fields = {{"fl_hp", "Coupe-bas Hz"},
+                  {"fl_lp", "Coupe-haut Hz"},
+                  {"fl_hs", "Pente bas x12"},
+                  {"fl_ls", "Pente haut x12"},
+                  {"fl_freq", "Creux Hz"},
+                  {"fl_cut", "Creux dB"}};
     }
 
     void rebuildResonatorControls(bool& changed, std::vector<std::pair<juce::String, juce::String>>& fields) {
