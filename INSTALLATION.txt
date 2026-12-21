@@ -1,0 +1,30 @@
+MODULAR 1.14.0 — WINDOWS x64 — VERSION EXPERIMENTALE
+
+SANS INSTALLATION
+1. Telecharger MODULAR-Windows-x64.zip depuis Releases / derniere version.
+2. Clic droit : Extraire tout.
+3. Lancer Standalone/Modular.exe. Aucun installateur, hote ou compte requis.
+4. Choisir la sortie audio dans les reglages de l'application si necessaire.
+5. Importer un WAV ou choisir Oscillateur a morphing, puis cliquer PLAY.
+
+Mode_emploi.html est le guide complet hors ligne, avec le classement mesure
+par module (une et huit voix) et la configuration de reference. Le graphe peut
+etre manipule dans un navigateur local. Les pourcentages dependent du PC.
+
+La ligne de 16 pas joue d'abord une frappe a zero demi-ton et velocite 127.
+Clic sur le pas : selection. Petit carre : ON/OFF. VALUE et molette : hauteur.
+VELO : velocite. Hauteur d'origine remet le pas a zero. Les WAV non boucles
+peuvent aller jusqu'au bout dans le budget de polyphonie choisi.
+
+VST3 DANS UN HOTE
+Copier le dossier Modular.vst3 dans C:\Program Files\Common Files\VST3
+puis relancer l'analyse des plugins dans l'hote.
+
+23 modules disponibles dans huit cases. Les boutons ... ouvrent tous les
+reglages. Choisir un ou deux moteurs consequents, puis des traitements legers.
+Huit voix par defaut ; quatre peuvent aider pour une chaine lourde.
+
+Pour mesurer sur son PC : Diagnostics/bench_catalog.exe > performance-local.csv
+Le guide, les credits et les sources sont disponibles depuis le README.
+
+FX Rack : deux effets Airwindows par emplacement. Accompagnement : six boucles synchronisees au tempo, avec hauteur conservee ; verifier le champ Mesures. Huit macros avec MIDI learn / REC / LFO a droite. Lire Mode_emploi.html.
