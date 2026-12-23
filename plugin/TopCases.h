@@ -72,7 +72,7 @@ inline void BrandCase::paint(juce::Graphics& g) {
     g.fillPath(mark);
     g.setColour(juce::Colour(0xffded6c7));
     g.setFont(juce::Font{juce::FontOptions{25.f, juce::Font::bold}});
-    g.drawText("MODULAR", 70, 10, 150, 30, juce::Justification::centredLeft);
+    g.drawText("BBD LAB", 70, 10, 150, 30, juce::Justification::centredLeft);
     g.setColour(juce::Colour(0xffa59992));
     g.setFont(9);
     g.drawText("ANKS LABS  /  " + juce::String(version), 72, 40, 150, 14, juce::Justification::centredLeft);

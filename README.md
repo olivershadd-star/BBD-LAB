@@ -1,6 +1,8 @@
-# BBD Lab 1.16.9 · MODULAR expérimental
+# BBD Lab 0.0.1 bêta · Banc d’essai BBD
 
 Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
+
+Les numéros 1.x ci-dessous décrivent les fonctions héritées de Modular 1.16.8. BBD Lab suit sa propre numérotation.
 
 Nouveau 1.16.8 : **ZCR** devient la troisième source, à côté de **Wave** et des
 **Oscillateurs**. Le moteur TONE de la RMC7 joue ses **200 presets sombres originaux**,
@@ -59,9 +61,9 @@ Les moteurs existants et les identifiants historiques des paramètres sont conse
 
 **Instrument de sound design expérimental — Windows x64, portable et VST3.**
 
-[**TÉLÉCHARGER LA DERNIÈRE VERSION WINDOWS**](https://github.com/olivershadd-star/MODULAR/releases/latest/download/MODULAR-Windows-x64.zip)
+[**BBD LAB 0.0.1 BÊTA POUR WINDOWS**](https://github.com/olivershadd-star/BBD-LAB/releases/tag/v0.0.1-beta)
 
-[Versions](https://github.com/olivershadd-star/MODULAR/releases) · [Mode d’emploi](docs/MODE_EMPLOI.md) · [Compilation et tests](https://github.com/olivershadd-star/MODULAR/actions)
+[Versions](https://github.com/olivershadd-star/BBD-LAB/releases) · [Mode d’emploi](docs/MODE_EMPLOI.md) · [Compilation et tests](https://github.com/olivershadd-star/BBD-LAB/actions)
 
 Extraire entièrement le ZIP puis ouvrir **Standalone/BBD Lab.exe**. Aucun installateur, hôte ou clavier MIDI n’est nécessaire. Choisir la sortie audio dans Options si nécessaire. Pour un hôte : copier le dossier BBD Lab.vst3 dans `C:\Program Files\Common Files\VST3`, puis relancer son analyse des plugins.
 

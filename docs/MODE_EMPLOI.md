@@ -1,6 +1,8 @@
-# BBD Lab 1.16.9 · MODULAR expérimental
+# BBD Lab 0.0.1 bêta · Banc d’essai BBD
 
 Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
+
+Les numéros 1.x ci-dessous décrivent les fonctions héritées de Modular 1.16.8. BBD Lab suit sa propre numérotation.
 
 ## Source ZCR — moteur RMC7 (1.16.8)
 

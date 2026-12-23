@@ -1,4 +1,4 @@
-# BBD Lab 1.16.9 · Banc natif du chantier 28
+# BBD Lab 0.0.1 bêta · Banc natif du chantier 28
 
 Copie indépendante de MODULAR 1.16.8, révision 30403857808e9a978c060d974ca2b410a57184c4.
 Sous Windows, extraire le ZIP puis lancer `Standalone/BBD Lab.exe`. Le synthé VST3
