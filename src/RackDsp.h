@@ -859,6 +859,7 @@ public:
     double modulation() const { return light.modulation(); }
     void setGate(bool held) {
         gate = held;
+        lab.heldGate = held;
         light.setGate(held);
         left.setGate(held);
         right.setGate(held);
@@ -906,7 +907,7 @@ public:
         // DERIVE ne traite pas le son : le moteur de la voix lit ses reglages (Engine.h).
         if (type == Module::Drift)
             return;
-        if (type == Module::BbdCore || type == Module::FilterLab) {
+        if (type >= Module::BbdCore) {
             lab.configure(p, first || changed);
             return;
         }
@@ -960,7 +961,7 @@ public:
             return fx.next(x);
         if (type == Module::Drift)
             return x;
-        if (type == Module::BbdCore || type == Module::FilterLab)
+        if (type >= Module::BbdCore)
             return lab.next(x);
         if (type == Module::Tape)
             return tape.next(x);
@@ -1026,6 +1027,10 @@ inline double rackTailSeconds(const RackConfig& r) {
                 seconds += 4;
             if (p.type == Module::BbdCore)
                 seconds += p.life[bb_feedback] != 0 ? 20 : p.life[bb_stages] / 300.;
+            if (p.type == Module::BbdEngine)
+                seconds += 20;
+            if (p.type == Module::BbdOut)
+                seconds += .5;
             if (p.type == Module::FilterLab)
                 seconds += .3;
             if (p.type == Module::Tape)

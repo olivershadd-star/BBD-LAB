@@ -104,6 +104,8 @@ public:
                 return;
             if (!dragging)
                 gesture(true);
+            if (getComponentID().endsWith("_be_n"))
+                retainClock();
             parameter->setValueNotifyingHost(parameter->convertTo0to1(float(slider.getValue())));
             if (partner && linkedNow())
                 partner->setValueNotifyingHost(partner->convertTo0to1(float(slider.getValue())));
@@ -111,6 +113,17 @@ public:
                 gesture(false);
         };
         startTimerHz(20);
+    }
+    void retainClock() {
+        auto pre = getComponentID().dropLastCharacters(4);
+        if (processor.state.getRawParameterValue(pre + "be_lock")->load() < .5f)
+            return;
+        auto* hz = processor.state.getParameter(pre + "be_hz");
+        int difference = int(parameter->convertFrom0to1(parameter->getValue())) - int(slider.getValue());
+        float next = std::ldexp(hz->convertFrom0to1(hz->getValue()), difference);
+        hz->beginChangeGesture();
+        hz->setValueNotifyingHost(hz->convertTo0to1(juce::jlimit(.5f, 880.f, next)));
+        hz->endChangeGesture();
     }
     ~ParamKnob() override {
         if (dragging)
@@ -158,9 +171,10 @@ public:
                 id.endsWith("_grain_softness") || id.endsWith("_ring_offset") ||
                 id.endsWith("_crush_jitter") || id.endsWith("_crush_dither") || id.endsWith("_delay_sat") ||
                 id.endsWith("_delay_spread") || id.endsWith("_mix") || id.endsWith("_feedback") ||
-                id.endsWith("_scatter") || id.endsWith("_depth") || id.endsWith("_brightness") ||
-                id.endsWith("_balance") || id.endsWith("_sustain") || id == "fm_velocity" ||
-                id.contains("_b1_position") || id.contains("_b2_position");
+                id.endsWith("_scatter") ||
+                (id.endsWith("_depth") && !id.endsWith("_be_depth") && !id.endsWith("_bb_depth")) ||
+                id.endsWith("_brightness") || id.endsWith("_balance") || id.endsWith("_sustain") ||
+                id == "fm_velocity" || id.contains("_b1_position") || id.contains("_b2_position");
             slider.textFromValueFunction =
                 percent ? std::function<juce::String(double)>(
                               [](double v) { return juce::String(v * 100, 1) + " %"; })
@@ -172,6 +186,14 @@ public:
                               [](const juce::String& t) { return t.getDoubleValue() / 100; })
                         : std::function<double(const juce::String&)>(
                               [](const juce::String& t) { return t.getDoubleValue(); });
+            if (id.endsWith("_be_n")) {
+                slider.textFromValueFunction = [](double x) {
+                    return juce::String(128 << juce::jlimit(0, 5, int(x)));
+                };
+                slider.valueFromTextFunction = [](const juce::String& s) {
+                    return std::round(std::log2(std::max(128., s.getDoubleValue()) / 128.));
+                };
+            }
             if (id.endsWith("_ring_shape")) {
                 slider.textFromValueFunction = [](double v) {
                     return juce::String(v < .5 ? "Sinus" : v < 1.5 ? "Triangle" : "Carre");
@@ -213,7 +235,18 @@ public:
         slider.setBounds(1, top - 1, getWidth() - 2, getHeight() - top + 1);
         slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, juce::jmin(64, getWidth()), 17);
     }
-    juce::Slider slider;
+    struct LabSlider : juce::Slider {
+        double proportionOfLengthToValue(double p) override {
+            if (getComponentID().endsWith("_be_hz"))
+                return .5 * std::pow(1760., p);
+            return juce::Slider::proportionOfLengthToValue(p);
+        }
+        double valueToProportionOfLength(double x) override {
+            if (getComponentID().endsWith("_be_hz"))
+                return std::log(std::max(.5, x) * 2) / std::log(1760.);
+            return juce::Slider::valueToProportionOfLength(x);
+        }
+    } slider;
 
 private:
     ModularProcessor& processor;
@@ -546,6 +579,12 @@ public:
         selection.onChange = [this] {
             if (rebinding)
                 return;
+            if (lastType == Module::BbdExciter)
+                return;
+            if (lastType == Module::BbdEngine) {
+                recallBbd(selection.getSelectedId());
+                return;
+            }
             if (lastType == Module::FxRack) {
                 processor.selectFx(identity, 0, selection.getSelectedId() - 1);
             }
@@ -617,7 +656,8 @@ public:
         fxB.setBounds(156, 38, 140, 22);
         swapFx.setBounds(298, 38, 32, 22);
         const bool besideMenu = lastType == Module::LowPassGate || lastType == Module::EnvelopeFollower ||
-                                lastType == Module::Drift || lastType == Module::Tape;
+                                lastType == Module::Drift || lastType == Module::Tape ||
+                                lastType == Module::BbdExciter || lastType == Module::BbdEngine;
         role.setBounds(besideMenu ? 194 : 12, 38,
                        lastType == Module::Tape ? getWidth() - 388
                        : besideMenu             ? getWidth() - 208
@@ -635,6 +675,17 @@ public:
     // 1.14.0 : ecrans suivis par les modules Controle 1 et 2.
     std::array<modular_screens::ScreenDisplay*, 2> screens{};
     void followScreen() {
+        if (lastType == Module::BbdEngine) {
+            auto get = [this](const char* id) {
+                return processor.state.getRawParameterValue(prefix() + id)->load();
+            };
+            double hz = get("be_hz");
+            int n = 128 << juce::jlimit(0, 5, int(get("be_n")));
+            role.setText(
+                juce::String(n * hz / 2000, 3) + " kHz  /  " + juce::String(1000 / hz, 2) + " ms  /  " +
+                    (get("be_tail") > 0 ? juce::String(get("be_tail"), 1) + " s" : juce::String("manuel")),
+                juce::dontSendNotification);
+        }
         if (!anks::isControl(lastType))
             return;
         auto* screen = controlScreen();
@@ -771,6 +822,8 @@ private:
         fxB.setVisible(t == Module::FxRack);
         swapFx.setVisible(t == Module::FxRack);
         role.setText(t == Module::Drift  ? "VIE : fait flotter la note et tous les modules"
+                     : t == Module::BbdExciter ? "Tenir une note pour laisser tourner la boucle"
+                     : t == Module::BbdOut ? "Sortie HTML / Sculpter 1 : filtres et espace"
                      : t == Module::BbdCore ? "BBD : retour zero pour isoler le transport"
                      : t == Module::FilterLab ? "FILTRE : pente 1 a 4 = 12 a 48 dB/oct."
                      : t == Module::Tape ? "COLORATION : bande, a placer en fin de chaine"
@@ -881,6 +934,7 @@ private:
         if (t == Module::BbdCore) {
             rebuildBbdCoreControls(fields);
         }
+        if (t >= Module::BbdExciter) referenceControls(t,fields);
         const bool control = anks::isControl(t) && rebuildControlControls(fields);
         if (!control) {
             browse.setVisible(false);
@@ -931,6 +985,11 @@ private:
     // Choices of the selection menu for a module type (called when the type changes).
     void fillSelectionChoices(int t) {
         selection.clear(juce::dontSendNotification);
+        selection.setTextWhenNothingSelected({});
+        if (t == Module::BbdExciter)
+            selection.addItemList({"Bruit", "Sinus", "Impulsion", "Souffle", "Accord pince"}, 1);
+        if (t == Module::BbdEngine)
+            selection.addItemList({"Pincee", "Basse", "Metal", "Onde", "Drone", "Brume", "FM"}, 1);
         if (t == Module::Resonator)
             selection.addItemList(juce::StringArray{"Corps 1", "Corps 2", "1+2 lies"}, 1);
         if (t == Module::Filter)
@@ -950,6 +1009,66 @@ private:
             selection.addItemList(juce::StringArray{"3,75 po/s", "7,5 po/s", "15 po/s", "30 po/s"}, 1);
     }
 
+    void putBbd(int slot, const char* field, float value) {
+        auto* p = processor.state.getParameter("m" + juce::String(slot + 1) + "_" + field);
+        p->beginChangeGesture();
+        p->setValueNotifyingHost(p->convertTo0to1(value));
+        p->endChangeGesture();
+    }
+    void recallBbd(int choice) {
+        struct Recipe {
+            int n, hz, src;
+            float fb, cut, rate, depth;
+        };
+        static constexpr Recipe bank[] = {
+            {3, 110, 0, .975f, 6900, 1, 0},     {3, 55, 1, .96f, 1800, 2, 0},
+            {1, 330, 2, -.987f, 11800, 3, .4f}, {2, 165, 0, .993f, 7400, .8f, 12},
+            {2, 220, 3, .985f, 3300, .23f, 2},  {4, 32, 0, .985f, 2400, .13f, 3},
+            {0, 294, 0, .99f, 9100, 88, 26}};
+        if (choice < 1 || choice > 7)
+            return;
+        auto r = bank[choice - 1];
+        putBbd(identity, "be_lock", 0);
+        putBbd(identity, "be_n", float(r.n));
+        putBbd(identity, "be_hz", float(r.hz));
+        putBbd(identity, "be_fb", r.fb);
+        putBbd(identity, "be_cut", r.cut);
+        putBbd(identity, "be_rate", r.rate);
+        putBbd(identity, "be_depth", r.depth);
+        putBbd(identity, "be_tail", choice == 6 ? 20.f : 0.f);
+        int prev = -1;
+        for (auto id : processor.rackChain()) {
+            if (id == identity)
+                break;
+            if (processor.moduleType(id) != Module::Empty)
+                prev = id;
+        }
+        if (prev >= 0 && processor.moduleType(prev) == Module::BbdExciter) {
+            putBbd(prev, "ex_src", float(r.src));
+            putBbd(prev, "ex_link", 1);
+            putBbd(prev, "ex_freq", float(r.hz));
+            putBbd(prev, "ex_mask", choice == 6 ? 41.f : 255.f);
+        }
+        selection.setSelectedId(0, juce::dontSendNotification);
+    }
+    void referenceControls(int t, std::vector<std::pair<juce::String, juce::String>>& fields) {
+        fields.clear();
+        for (auto& f : anks::lifeFields)
+            if (f.group == t && fields.size() < 6)
+                fields.emplace_back(f.id, f.label);
+        selection.setVisible(t != Module::BbdOut);
+        if (t == Module::BbdExciter) {
+            selectionAttachment =
+                std::make_unique<State::ComboBoxAttachment>(processor.state, prefix() + "ex_src", selection);
+            fields[0] = {"ex_bpm", "BPM"};
+            fields[1] = {"ex_loop", "Boucle"};
+            fields[5] = {"ex_link", "Lier sinus"};
+        }
+        if (t == Module::BbdEngine) {
+            selection.setTextWhenNothingSelected("Recettes HTML");
+            role.setBounds(194, 38, 320, 22);
+        }
+    }
     void rebuildBbdCoreControls(std::vector<std::pair<juce::String, juce::String>>& fields) {
         fields = {{"bb_clock", "Horloge kHz"},
                   {"bb_rate", "LFO Hz"},

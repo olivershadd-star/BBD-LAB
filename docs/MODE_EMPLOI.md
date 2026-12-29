@@ -1,6 +1,6 @@
-# BBD Lab 0.0.1 bêta · Banc d’essai BBD
+# BBD Lab 0.0.2 bêta · Banc d’essai BBD
 
-Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
+Voir docs/BBD-LAB.md pour monter le banc BBD Exciter → BBD Engine → BBD Out.
 
 Les numéros 1.x ci-dessous décrivent les fonctions héritées de Modular 1.16.8. BBD Lab suit sa propre numérotation.
 

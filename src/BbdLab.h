@@ -49,24 +49,35 @@ class BbdLab {
     }
     void capture(Stereo x, double alpha) {
         const auto old = filled < count ? Stereo{} : queue[size_t(head)];
-        if (feedback != 0) {
+        if (feedback != 0 || kind == Module::BbdEngine) {
             x.left = limit(x.left + memory.left * feedback);
             x.right = limit(x.right + memory.right * feedback);
         }
         queue[size_t(head)] = x;
         head = (head + 1) % count;
         filled = std::min(count, filled + 1);
-        held = old;
         memory = blend(memory, old, alpha);
+        held = kind == Module::BbdEngine ? memory : old;
     }
     Stereo shift(Stereo x) {
-        clock += smooth * (target - clock);
-        const double hz = clock * (1 + depth * std::sin(oscillator));
-        oscillator += rate;
-        if (oscillator >= tau)
-            oscillator -= tau;
+        const bool ref = kind == Module::BbdEngine;
+        double hz = 0;
+        if (ref) {
+            clock += (target - clock) * std::min(1., 500 / sr);
+            oscillator += rate;
+            oscillator -= std::floor(oscillator);
+            hz = clock * count * (1 + depth * std::sin(6.283185 * oscillator));
+            low = blend(low, x, 1 - std::exp(-5 * std::min(.42, hz / sr * .38)));
+            x = low;
+        } else {
+            clock += smooth * (target - clock);
+            hz = clock * (1 + depth * std::sin(oscillator));
+            oscillator += rate;
+            if (oscillator >= tau)
+                oscillator -= tau;
+        }
         const double step = hz / sr;
-        const double alpha = 1 - std::exp(-tau * tone / hz);
+        const double alpha = 1 - std::exp(-(ref ? 6.283185 : tau) * tone / hz);
         Stereo y{};
         double last = 0;
         phase += step;
@@ -100,11 +111,128 @@ class BbdLab {
         return notch.process(x, 2, amount);
     }
 
+    int kind = 0, period = 0, left = 0, stepIndex = 0;
+    unsigned seed = 28;
+    double age = 0;
+    bool started = false;
+    LifeParameters v;
+    Stereo low{}, dc{}, bass{}, filtered{}, soft{};
+    std::vector<float> ring;
+    size_t pos = 0, written = 0, taps[6]{};
+    double h = 0, l = 0, w = 0, m = 0, hpTarget = 0, lpTarget = 0, k = 0;
+    void prepareSpace() {
+        ring.resize(size_t(std::ceil(sr * .5)));
+        constexpr double seconds[] = {.037, .083, .149, .211, .317, .443};
+        for (int i = 0; i < 6; ++i)
+            taps[i] = size_t(std::round(sr * seconds[i]));
+        k = 1 - std::exp(-100 / sr);
+    }
+    void resetReference() {
+        age = 1e9;
+        seed = 28;
+        left = stepIndex = 0;
+        started = false;
+        low = dc = bass = filtered = soft = {};
+        pos = written = 0;
+    }
+    Stereo excite() {
+        if (!heldGate)
+            return {};
+        bool loop = v[ex_loop] >= .5;
+        int source = int(std::round(v[ex_src]));
+        if (!started || (loop && left <= 0)) {
+            if (!loop || (int(v[ex_mask]) & (1 << stepIndex))) {
+                age = 0;
+                if (v[ex_fixed] >= .5 && source == 0)
+                    seed = 28;
+            }
+            stepIndex = (stepIndex + 1) % 8;
+            started = true;
+            left = period;
+        }
+        if (left > 0)
+            --left;
+        seed = 1664525u * seed + 1013904223u;
+        double t = age++ / sr, noise = seed / 2147483648. - 1;
+        double x = noise * std::exp(-240 * t);
+        if (source == 1)
+            x = std::sin(6.283185 * v[ex_freq] * t) * std::exp(-95 * t) * .32;
+        if (source == 2)
+            x = t < .00012 ? 1 : 0;
+        if (source == 3)
+            x = noise * .055;
+        if (source == 4)
+            x = std::exp(-6 * t) * (.4 * std::sin(691.15 * t) + .25 * std::sin(1035.47 * t) +
+                                    .2 * std::sin(2070.94 * t) + .15 * std::sin(8283.76 * t));
+        return {x, x};
+    }
+    double tap(int i) const {
+        return written < taps[i] ? 0 : ring[(pos + ring.size() - taps[i]) % ring.size()];
+    }
+    Stereo finish(Stereo x) {
+        dc = blend(dc, x, 40 / sr);
+        x = {std::tanh(2.5 * (x.left - dc.left)) * v[bo_vol] * .005,
+             std::tanh(2.5 * (x.right - dc.right)) * v[bo_vol] * .005};
+        h += k * (hpTarget - h);
+        l += k * (lpTarget - l);
+        w += k * (.01 * v[bo_space] - w);
+        m += k * (v[bo_shape] - m);
+        bass = blend(bass, x, h);
+        filtered = blend(filtered, {x.left - bass.left, x.right - bass.right}, l);
+        soft = blend(soft, filtered, l);
+        ring[pos] = float(soft.mono());
+        Stereo echo{.47 * tap(0) + .32 * tap(3) + .21 * tap(4), .47 * tap(1) + .32 * tap(2) + .21 * tap(5)};
+        pos = (pos + 1) % ring.size();
+        written = std::min(written + 1, ring.size());
+        return blend(x, blend(soft, echo, .65 * w), m < 1e-6 ? 0 : m);
+    }
+    void configureReference(const LifeParameters& values, bool first) {
+        if (kind == Module::BbdExciter && v[ex_src] != values[ex_src])
+            resetReference();
+        v = values;
+        if (kind == Module::BbdExciter)
+            period = int(std::round(sr * 60 / std::max(30., v[ex_bpm])));
+        if (kind == Module::BbdOut) {
+            hpTarget = 1 - std::exp(-tau * v[bo_hp] / sr);
+            lpTarget = 1 - std::exp(-tau * v[bo_lp] / sr);
+            if (first) {
+                h = hpTarget;
+                l = lpTarget;
+                w = .01 * v[bo_space];
+                m = v[bo_shape];
+            }
+        }
+        if (kind != Module::BbdEngine)
+            return;
+        const int length = 64 << std::clamp(int(std::round(v[be_n])), 0, 5);
+        target = std::clamp(v[be_hz], .5, 880.);
+        if (first || length != count) {
+            reset();
+            clock = target;
+        }
+        count = length;
+        tone = v[be_cut];
+        rate = v[be_rate] / sr;
+        depth = .01 * v[be_depth];
+        feedback = v[be_fb];
+        if (v[be_tail] > 0)
+            feedback = std::copysign(std::pow(10., -3 / (target * v[be_tail])), feedback);
+    }
+    Stereo processLab(Stereo x) {
+        if (kind == Module::BbdExciter)
+            return excite();
+        if (kind == Module::BbdOut)
+            return finish(x);
+        return transport || kind == Module::BbdEngine ? shift(x) : sculpt(x);
+    }
+
 public:
+    bool heldGate = true;
     void prepare(double sampleRate) {
         sr = sampleRate;
         smooth = 1 - std::exp(-500 / sr);
         queue.resize(2048);
+        prepareSpace();
         reset();
     }
     void reset() {
@@ -112,6 +240,7 @@ public:
         previous = held = memory = {};
         phase = oscillator = 0;
         notch = {};
+        resetReference();
     }
     void configure(const RackParameters& p, bool first) {
         const auto& v = p.life;
@@ -119,7 +248,9 @@ public:
         const int length = std::clamp(int(std::round(v[bb_stages] / 2)), 64, 2048);
         if (first || (transport && count != length))
             reset();
-        count = length;
+        kind = p.type;
+        if (transport)
+            count = length;
         wetTarget = p.on ? p.mix : 0;
         gainTarget = p.on ? std::pow(10., p.level / 20) : 1;
         target = 1000 * std::clamp(v[bb_clock], 1., 200.);
@@ -128,7 +259,9 @@ public:
             wet = wetTarget;
             gain = gainTarget;
         }
-        if (transport) {
+        if (kind >= Module::BbdExciter) {
+            configureReference(v, first);
+        } else if (transport) {
             rate = tau * v[bb_rate] / sr;
             depth = .01 * std::clamp(v[bb_depth], 0., 85.);
             feedback = std::clamp(v[bb_feedback], -.9999, .9999);
@@ -141,7 +274,7 @@ public:
         }
     }
     Stereo next(Stereo x) {
-        const auto y = transport ? shift(x) : sculpt(x);
+        const auto y = processLab(x);
         wet += smooth * (wetTarget - wet);
         gain += smooth * (gainTarget - gain);
         const auto z = blend(x, y, wet);

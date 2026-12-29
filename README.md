@@ -1,6 +1,6 @@
-# BBD Lab 0.0.1 bêta · Banc d’essai BBD
+# BBD Lab 0.0.2 bêta · Banc d’essai BBD
 
-Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
+Voir docs/BBD-LAB.md pour monter le banc BBD Exciter → BBD Engine → BBD Out.
 
 Les numéros 1.x ci-dessous décrivent les fonctions héritées de Modular 1.16.8. BBD Lab suit sa propre numérotation.
 
@@ -61,7 +61,7 @@ Les moteurs existants et les identifiants historiques des paramètres sont conse
 
 **Instrument de sound design expérimental — Windows x64, portable et VST3.**
 
-[**BBD LAB 0.0.1 BÊTA POUR WINDOWS**](https://github.com/olivershadd-star/BBD-LAB/releases/tag/v0.0.1-beta)
+[**BBD LAB 0.0.2 BÊTA POUR WINDOWS**](https://github.com/olivershadd-star/BBD-LAB/releases/tag/v0.0.2-beta)
 
 [Versions](https://github.com/olivershadd-star/BBD-LAB/releases) · [Mode d’emploi](docs/MODE_EMPLOI.md) · [Compilation et tests](https://github.com/olivershadd-star/BBD-LAB/actions)
 

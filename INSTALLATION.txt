@@ -1,9 +1,9 @@
-BBD LAB 0.0.1 bêta — WINDOWS x64
+BBD LAB 0.0.2 bêta — WINDOWS x64
 
-Voir docs/BBD-LAB.md pour monter le banc BBD Core → Filter Lab → EQ 4 bandes.
+Voir docs/BBD-LAB.md pour monter le banc BBD Exciter → BBD Engine → BBD Out.
 
 SANS INSTALLATION
-1. Telecharger BBD-Lab-0.0.1-beta-Windows-x64.zip depuis Releases / v0.0.1-beta.
+1. Telecharger BBD-Lab-0.0.2-beta-Windows-x64.zip depuis Releases / v0.0.2-beta.
 2. Clic droit : Extraire tout.
 3. Lancer Standalone/BBD Lab.exe. Aucun installateur, hote ou compte requis.
 4. Choisir la sortie audio dans les reglages de l'application si necessaire.

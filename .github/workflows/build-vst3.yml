@@ -133,7 +133,7 @@ jobs:
           make_latest: "false"
           files: Livraison/*.zip
           body: |
-            **BBD Lab 0.0.1 bêta** · Laboratoire privé basé sur MODULAR 1.16.8
-            Deux modules ajoutés au rack, BBD Core et Filter Lab.
+            **BBD Lab 0.0.2 bêta** · Laboratoire basé sur MODULAR 1.16.8
+            BBD Exciter → BBD Engine → BBD Out. Choisir Onde et maintenir une note.
             Extraire le ZIP puis ouvrir Standalone/BBD Lab.exe.
             Le premier patch est détaillé dans docs/BBD-LAB.md.

@@ -1441,7 +1441,7 @@ bool ModularProcessor::saveRecipe(const juce::File& file, bool module, int ident
         return false;
     auto tree = state.copyState();
     juce::XmlElement xml("ANKS_RECIPE");
-    xml.setAttribute("schema", 14);
+    xml.setAttribute("schema", 15);
     xml.setAttribute("kind", module ? "module" : "chain");
     if (!module) {
         juce::StringArray ids;
@@ -1466,7 +1466,7 @@ bool ModularProcessor::loadRecipe(const juce::File& file, bool module, int ident
         return false;
     auto xml = juce::XmlDocument::parse(file);
     if (!xml || !xml->hasTagName("ANKS_RECIPE") ||
-        (xml->getIntAttribute("schema") < 1 || xml->getIntAttribute("schema") > 14) ||
+        (xml->getIntAttribute("schema") < 1 || xml->getIntAttribute("schema") > 15) ||
         xml->getStringAttribute("kind") != (module ? "module" : "chain"))
         return false;
     std::vector<std::pair<juce::RangedAudioParameter*, float>> pending;
@@ -1601,12 +1601,12 @@ bool ModularProcessor::loadRecipe(const juce::File& file, bool module, int ident
         }
     // Les anciennes recettes ne contiennent pas les deux modules du laboratoire.
     const int schema = xml->getIntAttribute("schema");
-    if (schema >= 12 && schema < 14) {
+    if (schema >= 12 && schema < 15) {
         const int slots = module ? 1 : (schema == 12 ? 8 : slotCount);
         for (int i = 0; i < slots; ++i) {
             auto pre = module ? prefix : "m" + juce::String(i + 1) + "_";
             for (const auto& f : anks::lifeFields) {
-                if (f.group != Module::BbdCore && f.group != Module::FilterLab)
+                if (f.group < (schema == 14 ? Module::BbdExciter : Module::BbdCore))
                     continue;
                 if (!seen.contains(module ? juce::String(f.id) : pre + f.id))
                     pending.emplace_back(state.getParameter(pre + f.id), f.initial);
@@ -1696,7 +1696,7 @@ void ModularProcessor::setModuleType(int identity, int type) {
     put(prefix + "fx_kind", float(type == Module::FxRack ? 24 : -1));
     put(prefix + "life_kind", float(anks::isLife(type) ? type : -1));
     // KICK choisi : il sonne tout de suite en corps seul (Mix au maximum).
-    if (newKick || type == Module::BbdCore || type == Module::FilterLab)
+    if (newKick || type >= Module::BbdCore)
         put(prefix + "mix", 1);
     prepareFxBanks();
     updateLatency();

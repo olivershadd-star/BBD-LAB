@@ -1,5 +1,6 @@
 #include "Engine.h"
 #include <stdexcept>
+#include <memory>
 using namespace anks;
 static void check(bool ok) {
     if (!ok)
@@ -47,7 +48,36 @@ static void transport(double sr) {
     for (int i = 0; i < sr; ++i)
         check(std::abs(rack.next({.25, 0}).left) <= 1.001);
 }
+// Fixed samples from Line.tick v0.1.4 with the Pincee preset and a second hit at 90 BPM.
+static void referenceChain() {
+    auto slots = std::make_unique<std::array<StereoRackModule, 3>>();
+    int types[] = {Module::BbdExciter, Module::BbdEngine, Module::BbdOut};
+    for (size_t j = 0; j < 3; ++j) {
+        RackParameters p;
+        p.type = types[j];
+        p.mix = 1;
+        p.life[be_fb] = .975;
+        auto& slot = (*slots)[j];
+        slot.prepare(48000);
+        slot.configure(p, 440, 120, 0, true);
+        slot.setGate(true);
+    }
+    const int indices[] = {438, 510, 31824, 32100, 32439};
+    const double expected[] = {.01784995161013628, .017510688537826, .00011833038416584,
+                               .007901783623322464, .14564089032877522};
+    int j = 0;
+    for (int i = 0; i <= 32439; ++i) {
+        Stereo y{};
+        for (auto& slot : *slots)
+            y = slot.next(y);
+        if (i == indices[j]) {
+            check(std::abs(y.left - expected[j]) < 1e-7 && y.left == y.right);
+            ++j;
+        }
+    }
+}
 int main() {
+    referenceChain();
     for (auto sr : {44100, 48000, 96000})
         transport(sr);
     check(response(50, 4) < response(50, 1) * .001);

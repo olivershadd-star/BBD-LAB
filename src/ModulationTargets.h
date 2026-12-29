@@ -207,6 +207,33 @@ inline std::array<ParameterTarget, 8> mainTargets(RackParameters& p) {
                     D{&p.life[bb_tone], nullptr, &lifeFields[bb_tone]},
                     D{&p.mix, nullptr, &rackFields[1]},
                     D{&p.level, nullptr, &rackFields[2]}};
+        case Module::BbdExciter:
+            return {D{&p.life[ex_src], nullptr, &lifeFields[ex_src]},
+                    D{&p.life[ex_bpm], nullptr, &lifeFields[ex_bpm]},
+                    D{&p.life[ex_mask], nullptr, &lifeFields[ex_mask]},
+                    D{&p.life[ex_fixed], nullptr, &lifeFields[ex_fixed]},
+                    D{&p.life[ex_freq], nullptr, &lifeFields[ex_freq]},
+                    D{&p.life[ex_loop], nullptr, &lifeFields[ex_loop]},
+                    D{&p.mix, nullptr, &rackFields[1]},
+                    D{&p.level, nullptr, &rackFields[2]}};
+        case Module::BbdEngine:
+            return {D{&p.life[be_n], nullptr, &lifeFields[be_n]},
+                    D{&p.life[be_hz], nullptr, &lifeFields[be_hz]},
+                    D{&p.life[be_fb], nullptr, &lifeFields[be_fb]},
+                    D{&p.life[be_cut], nullptr, &lifeFields[be_cut]},
+                    D{&p.life[be_rate], nullptr, &lifeFields[be_rate]},
+                    D{&p.life[be_depth], nullptr, &lifeFields[be_depth]},
+                    D{&p.mix, nullptr, &rackFields[1]},
+                    D{&p.level, nullptr, &rackFields[2]}};
+        case Module::BbdOut:
+            return {D{&p.life[bo_vol], nullptr, &lifeFields[bo_vol]},
+                    D{&p.life[bo_shape], nullptr, &lifeFields[bo_shape]},
+                    D{&p.life[bo_hp], nullptr, &lifeFields[bo_hp]},
+                    D{&p.life[bo_lp], nullptr, &lifeFields[bo_lp]},
+                    D{&p.life[bo_space], nullptr, &lifeFields[bo_space]},
+                    D{},
+                    D{&p.mix, nullptr, &rackFields[1]},
+                    D{&p.level, nullptr, &rackFields[2]}};
         case Module::FilterLab:
             return {D{&p.life[fl_hp], nullptr, &lifeFields[fl_hp]},
                     D{&p.life[fl_lp], nullptr, &lifeFields[fl_lp]},

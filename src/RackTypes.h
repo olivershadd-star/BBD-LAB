@@ -43,7 +43,10 @@ enum class ModuleType : int {
     Control1,
     Control2,
     BbdCore,
-    FilterLab
+    FilterLab,
+    BbdExciter,
+    BbdEngine,
+    BbdOut
 };
 
 // Module numbers, stored as int in RackParameters::type and in the plug-in parameters.
@@ -83,7 +86,10 @@ inline constexpr int Control2 = int(ModuleType::Control2);
 // Dernier type de module (a mettre a jour quand un module est ajoute en fin de liste).
 inline constexpr int BbdCore = int(ModuleType::BbdCore);
 inline constexpr int FilterLab = int(ModuleType::FilterLab);
-inline constexpr int Last = FilterLab;
+inline constexpr int BbdExciter = int(ModuleType::BbdExciter);
+inline constexpr int BbdEngine = int(ModuleType::BbdEngine);
+inline constexpr int BbdOut = int(ModuleType::BbdOut);
+inline constexpr int Last = BbdOut;
 static_assert(BbdCore == bbdGroup && FilterLab == filterLabGroup);
 } // namespace Module
 static_assert(Module::Drift == lifeDriftGroup && Module::Tape == lifeTapeGroup &&
@@ -170,7 +176,7 @@ inline bool isControl(int type) {
 }
 // Modules qui fabriquent du son sans entree : generateurs et KICK (1.12.3).
 inline bool makesSound(int type) {
-    return isGenerator(type) || type == Module::Kick;
+    return isGenerator(type) || type == Module::Kick || type == Module::BbdExciter;
 }
 // Connectivity is structural: silence and a bypassed processor never invent a source.
 struct RackConfig {

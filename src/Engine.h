@@ -458,6 +458,19 @@ struct Voice {
 private:
     RackParameters routed(const Parameters& p, size_t id) const {
         auto m = p.rack.modules[id];
+        // The reference sine uses the nominal frequency of the adjacent line.
+        if (m.type == Module::BbdExciter && m.life[ex_link] >= .5) {
+            bool after = false;
+            for (int slot : rackSequence(p.rack)) {
+                const auto& next = p.rack.modules[size_t(slot)];
+                if (after && next.on && next.type != Module::Empty) {
+                    if (next.type == Module::BbdEngine)
+                        m.life[ex_freq] = next.life[be_hz];
+                    break;
+                }
+                after = after || size_t(slot) == id;
+            }
+        }
         m.inputConnected =
             generatorHasInput(p.rack, int(id), p.morphSource || p.toneSource || !p.noSource || p.fm.enabled);
         return m;

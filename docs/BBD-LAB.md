@@ -1,11 +1,55 @@
-# BBD Lab 0.0.1 bêta · Banc natif du chantier 28
+# BBD Lab 0.0.2 bêta · Banc natif du chantier 28
 
 Copie indépendante de MODULAR 1.16.8, révision 30403857808e9a978c060d974ca2b410a57184c4.
 Sous Windows, extraire le ZIP puis lancer `Standalone/BBD Lab.exe`. Le synthé VST3
 `BBD Lab.vst3` a son propre identifiant. Garder les projets et recettes de laboratoire
 sous de nouveaux noms. Les fichiers de la bibliothèque utilisateur peuvent rester partagés.
 
-## Premier patch · matière et nettoyage
+## Retrouver les essais HTML
+
+Activer le rack et placer **BBD Exciter → BBD Engine → BBD Out** dans trois emplacements
+consécutifs. Régler les trois Mix à 100 % et les sorties à 0 dB. Baisser le master avant
+de jouer. Dans Engine, choisir **Onde**. Maintenir une seule note, écouter quelques cycles,
+puis descendre lentement la fréquence vers 3 Hz et revenir. Changer les étages par paliers.
+À 0,5 Hz la ligne met deux secondes à se remplir. Attendre après un changement de longueur.
+
+Le menu de recettes d’Engine applique Pincée, Basse, Métal, Onde, Drone, Brume ou FM.
+Il règle également la source et le masque de l’Exciter placé juste avant (emplacements vides
+ignorés). Les réglages de sortie et le tempo restent libres. Le menu revient à son titre
+après application. Sauvegarder la chaîne pour conserver les valeurs modifiées.
+
+- **Exciter** remplace l’entrée à Mix 100 %. Bruit décroissant, sinus amorti, impulsion de
+  0,12 ms, souffle continu ou accord pincé. Boucle 1 répète à la cadence indiquée en BPM.
+  Fixe 1 répète le même bruit. Masque 255 joue chaque temps, 41 joue les temps 1, 4 et 6 sur 8.
+  Lier sinus 1 suit la fréquence nominale du moteur actif qui suit. À 0, régler Sinus Hz.
+  Pour retrouver l’accord du banc Core, utiliser 60 BPM et 255.
+- **Engine** affiche la fréquence de capture centrale et le retard nominal. La fréquence
+  nominale règle l’inverse du retard. Les six paliers vont de 128 à 4 096 étages. Par défaut,
+  doubler la longueur double l’horloge. Dans « … », Horloge fixe 1 compense un changement manuel
+  de palier en ajustant la fréquence dans la plage 0,5–880 Hz. Durée s > 0 calcule le gain de
+  retour en conservant son signe. Remettre à 0 pour reprendre le réglage manuel. Brume choisit 20 s.
+- **Out** retire la composante continue, applique la saturation et le volume du prototype.
+  Sculpter 0 donne la sortie brute. À 1, les coupes et les six réflexions stéréo sont actives.
+  Les réflexions utilisent la somme mono des deux canaux. Le trajet direct reste stéréo.
+
+### Repères des versions originales
+
+| Référence | Réglages pour isoler l’étape |
+|---|---|
+| 0.1.0 | Boucle 0, sortie brute, retour manuel, déclenchement à la note |
+| 0.1.1 | Boucle 1, masque 255, bruit fixe ou variable |
+| 0.1.2 | Étudier le verrouillage de l’horloge et les fréquences basses |
+| 0.1.3 | Balayage logarithmique, durée de retour, masque à huit pas, Brume |
+| 0.1.4 | Activer Sculpter sur Out pour comparer les filtres et l’espace |
+
+Les cinq versions ont le même calcul de ligne. Ces repères reproduisent les comportements
+avec les commandes actuelles. La courbe de fréquence reste logarithmique pour tous les essais.
+La lecture d’un fichier passe par Wave à la place de l’Exciter. Le découpage et les fondus
+de Wave diffèrent du lecteur HTML. Chaque nouvelle voix repart avec sa propre ligne vide.
+Pour conserver la mémoire entre les frappes, utiliser la boucle interne sur une note tenue.
+Le moteur initial **BBD Core** reste disponible pour la comparaison suivante.
+
+## Comparaison Core · matière et nettoyage
 
 Commencer à faible volume. Charger une boucle dans **Wave** en source du synthé.
 Les pistes d'accompagnement mélangées au master ne traversent pas le rack de la voix.

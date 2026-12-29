@@ -710,6 +710,12 @@ void checkBbdLab() {
     auto p = std::make_unique<ModularProcessor>();
     p->setModuleType(0, Module::BbdCore);
     p->setModuleType(1, Module::FilterLab);
+    p->setModuleType(2, Module::BbdExciter);
+    p->setModuleType(3, Module::BbdEngine);
+    p->setModuleType(4, Module::BbdOut);
+    set(*p, "m3_ex_src", 4);
+    set(*p, "m4_be_hz", 32);
+    set(*p, "m5_bo_space", 71);
     set(*p, "m1_bb_clock", 3.2f);
     set(*p, "m2_fl_hp", 160);
     auto file = juce::File::getSpecialLocation(juce::File::tempDirectory)
@@ -720,6 +726,10 @@ void checkBbdLab() {
     check(q->moduleType(0) == Module::BbdCore && q->moduleType(1) == Module::FilterLab, "lab slots");
     check(std::abs(get(*q, "m1_bb_clock") - 3.2f) < .002f, "lab clock");
     check(get(*q, "m2_fl_hp") == 160, "lab filter");
+    check(q->moduleType(2) == Module::BbdExciter && q->moduleType(3) == Module::BbdEngine &&
+          q->moduleType(4) == Module::BbdOut, "reference modules");
+    check(get(*q, "m3_ex_src") == 4 && std::abs(get(*q, "m4_be_hz")-32)<.001 &&
+          get(*q, "m5_bo_space") == 71, "reference recall");
     file.deleteFile();
 }
 void checkKickModule() {
@@ -1012,7 +1022,7 @@ void checkV18State(ModularProcessor& p, ModularProcessor& q) {
     check(p.saveRecipe(recipe, true, 0), "V2 granular recipe save");
     {
         auto saved = juce::XmlDocument::parse(recipe);
-        check(saved && saved->getIntAttribute("schema") == 14, "recipe schema is not 14");
+        check(saved && saved->getIntAttribute("schema") == 15, "recipe schema is not 15");
     }
     check(q.loadRecipe(recipe, true, 7) && q.moduleType(7) == 4 && get(q, "m8_grain_mode") == 3 &&
               get(q, "m8_grain_freeze") == 1 && std::abs(get(q, "m8_grain_scan") + .7f) < .0011,

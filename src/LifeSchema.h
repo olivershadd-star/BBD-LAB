@@ -39,6 +39,26 @@ enum LifeField : int {
     fl_ls,
     fl_freq,
     fl_cut,
+    ex_src,
+    ex_bpm,
+    ex_mask,
+    ex_fixed,
+    ex_freq,
+    ex_loop,
+    ex_link,
+    be_n,
+    be_hz,
+    be_fb,
+    be_cut,
+    be_rate,
+    be_depth,
+    be_tail,
+    be_lock,
+    bo_vol,
+    bo_shape,
+    bo_hp,
+    bo_lp,
+    bo_space,
     lifeFieldCount
 };
 // Groupes 25 et 26 = Module::Drift et Module::Tape (voir RackTypes.h ;
@@ -49,6 +69,9 @@ inline constexpr int lifeTapeGroup = 26;
 inline constexpr int lifeKickGroup = 27;
 // Groupes 28 et 29 = Module::Control1 et Module::Control2 (1.14.0) : aucun reglage propre, ils pilotent
 // les reglages du chassis affiches sur leur ecran.
+inline constexpr int BbdExciterGroup = 32;
+inline constexpr int BbdEngineGroup = 33;
+inline constexpr int BbdOutGroup = 34;
 inline constexpr int bbdGroup = 30, filterLabGroup = 31;
 inline constexpr int lifeControl1Group = 28, lifeControl2Group = 29;
 inline constexpr std::array<RackField, lifeFieldCount> lifeFields{{
@@ -85,6 +108,26 @@ inline constexpr std::array<RackField, lifeFieldCount> lifeFields{{
     {"fl_ls", "Pente haut x12", 1.0f, 4.0f, 1.0f, 2.0f, filterLabGroup, 1.0f},
     {"fl_freq", "Creux Hz", 30.0f, 18000.0f, 1.0f, 1200.0f, filterLabGroup, 0.32f},
     {"fl_cut", "Creux dB", -24.0f, 0.0f, 0.1f, 0.0f, filterLabGroup, 1.0f},
+    {"ex_src", "Source", 0.0f, 4.0f, 1.0f, 0.0f, BbdExciterGroup, 1.0f},
+    {"ex_bpm", "BPM", 30.0f, 240.0f, 1.0f, 90.0f, BbdExciterGroup, 1.0f},
+    {"ex_mask", "Masque", 0.0f, 255.0f, 1.0f, 255.0f, BbdExciterGroup, 1.0f},
+    {"ex_fixed", "Fixe", 0.0f, 1.0f, 1.0f, 1.0f, BbdExciterGroup, 1.0f},
+    {"ex_freq", "Sinus Hz", 0.5f, 880.0f, 0.001f, 55.0f, BbdExciterGroup, 0.3f},
+    {"ex_loop", "Boucle", 0.0f, 1.0f, 1.0f, 1.0f, BbdExciterGroup, 1.0f},
+    {"ex_link", "Lier sinus", 0.f, 1.f, 1.f, 1.f, BbdExciterGroup, 1.f},
+    {"be_n", "Etages", 0.0f, 5.0f, 1.0f, 3.0f, BbdEngineGroup, 1.0f},
+    {"be_hz", "Freq. Hz", 0.5f, 880.0f, 0.00001f, 110.0f, BbdEngineGroup, 0.25f},
+    {"be_fb", "Retour", -0.9999f, 0.9999f, 0.00001f, 0.975f, BbdEngineGroup, 1.0f},
+    {"be_cut", "Filtre Hz", 400.0f, 16000.0f, 50.0f, 6900.0f, BbdEngineGroup, 1.0f},
+    {"be_rate", "LFO Hz", 0.1f, 200.0f, 0.01f, 1.0f, BbdEngineGroup, 1.0f},
+    {"be_depth", "LFO %", 0.0f, 60.0f, 0.1f, 0.0f, BbdEngineGroup, 1.0f},
+    {"be_tail", "Duree s", 0.0f, 60.0f, 0.1f, 0.0f, BbdEngineGroup, 1.0f},
+    {"be_lock", "Horloge fixe", 0.f, 1.f, 1.f, 0.f, BbdEngineGroup, 1.f},
+    {"bo_vol", "Volume", 0.0f, 100.0f, 1.0f, 36.0f, BbdOutGroup, 1.0f},
+    {"bo_shape", "Sculpter", 0.0f, 1.0f, 1.0f, 0.0f, BbdOutGroup, 1.0f},
+    {"bo_hp", "Coupe-bas", 10.0f, 350.0f, 1.0f, 35.0f, BbdOutGroup, 1.0f},
+    {"bo_lp", "Coupe-haut", 300.0f, 18000.0f, 50.0f, 4500.0f, BbdOutGroup, 1.0f},
+    {"bo_space", "Espace %", 0.0f, 100.0f, 1.0f, 45.0f, BbdOutGroup, 1.0f},
 }};
 struct LifeParameters {
     std::array<double, lifeFieldCount> v{};
@@ -97,6 +140,7 @@ struct LifeParameters {
 };
 inline bool isLife(int t) {
     return t == lifeDriftGroup || t == lifeTapeGroup || t == lifeKickGroup || t == lifeControl1Group ||
-           t == lifeControl2Group || t == bbdGroup || t == filterLabGroup;
+           t == lifeControl2Group || t == bbdGroup || t == filterLabGroup ||
+           (t >= BbdExciterGroup && t <= BbdOutGroup);
 }
 } // namespace anks

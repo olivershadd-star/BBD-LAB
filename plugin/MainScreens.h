@@ -6,7 +6,7 @@
 namespace modular_screens {
 inline const juce::Colour screenBack{0xff14100a}, screenEdge{0xff3a2c14}, amber{0xffffb347},
     amberLight{0xffffd08a}, panelBack{0xff17161a}, panelEdge{0xff3d3036}, red{0xffe33d49};
-inline constexpr const char* version = "0.0.1-beta";
+inline constexpr const char* version = "0.0.2-beta";
 inline juce::Font monoFont(float size) {
     return juce::Font{juce::FontOptions{juce::Font::getDefaultMonospacedFontName(), size, juce::Font::plain}};
 }
@@ -43,7 +43,7 @@ inline const juce::StringArray& moduleNames() {
                                          "Controle 1 (ecran 1)",
                                          "Controle 2 (ecran 2)",
                                          "BBD Core",
-                                         "Filter Lab"};
+                                         "Filter Lab", "BBD Exciter", "BBD Engine", "BBD Out"};
     return names;
 }
 // Note MIDI en nom francais : 60 = Do 3.
