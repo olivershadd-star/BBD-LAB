@@ -76,7 +76,21 @@ static void referenceChain() {
         }
     }
 }
+static void referenceChord() {
+    BbdLab exciter;
+    exciter.prepare(48000);
+    RackParameters p;
+    p.type = Module::BbdExciter;
+    p.mix = 1;
+    p.life[ex_src] = 4;
+    p.life[ex_bpm] = 60;
+    exciter.configure(p, true);
+    for (int i = 0; i < 48001; ++i)
+        exciter.next({});
+    check(std::abs(exciter.next({}).left + .2901981666323494) < 1e-8);
+}
 int main() {
+    referenceChord();
     referenceChain();
     for (auto sr : {44100, 48000, 96000})
         transport(sr);

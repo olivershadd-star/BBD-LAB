@@ -113,7 +113,7 @@ class BbdLab {
 
     int kind = 0, period = 0, left = 0, stepIndex = 0;
     unsigned seed = 28;
-    double age = 0;
+    double age = 0, elapsed = 0;
     bool started = false;
     LifeParameters v;
     Stereo low{}, dc{}, bass{}, filtered{}, soft{};
@@ -129,6 +129,7 @@ class BbdLab {
     }
     void resetReference() {
         age = 1e9;
+        elapsed = 0;
         seed = 28;
         left = stepIndex = 0;
         started = false;
@@ -161,9 +162,12 @@ class BbdLab {
             x = t < .00012 ? 1 : 0;
         if (source == 3)
             x = noise * .055;
-        if (source == 4)
-            x = std::exp(-6 * t) * (.4 * std::sin(691.15 * t) + .25 * std::sin(1035.47 * t) +
-                                    .2 * std::sin(2070.94 * t) + .15 * std::sin(8283.76 * t));
+        if (source == 4) {
+            // Core restarts the decay, while all four partials keep their phase.
+            const double time = elapsed++ / sr;
+            x = std::exp(-6 * t) * (.4 * std::sin(691.15 * time) + .25 * std::sin(1035.47 * time) +
+                                    .2 * std::sin(2070.94 * time) + .15 * std::sin(8283.76 * time));
+        }
         return {x, x};
     }
     double tap(int i) const {
