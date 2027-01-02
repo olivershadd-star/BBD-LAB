@@ -1,4 +1,4 @@
-# BBD Lab 0.0.2 bêta · Banc d’essai BBD
+# BBD Lab 0.0.3 bêta · Banc d’essai BBD
 
 Voir docs/BBD-LAB.md pour monter le banc BBD Exciter → BBD Engine → BBD Out.
 

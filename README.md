@@ -1,4 +1,12 @@
-# BBD Lab 0.0.2 bêta · Banc d’essai BBD
+# BBD Lab 0.0.3 bêta · Banc d’essai BBD
+
+## Nouveau : MODULAR BBD pour la Maschine+
+
+**MODULAR BBD** met les lignes BBD du labo dans la Maschine+, en un seul effet qui se place derrière n'importe quel son.
+
+[**TÉLÉCHARGER MODULAR BBD POUR LA MASCHINE+**](https://github.com/olivershadd-star/BBD-LAB/releases/download/v0.0.3-beta/MODULAR-BBD-MaschinePlus-Linux-x64.zip)
+
+Installation et réglages : [docs/MASCHINE_PLUS.md](docs/MASCHINE_PLUS.md). La version Windows de BBD Lab garde le même son.
 
 Voir docs/BBD-LAB.md pour monter le banc BBD Exciter → BBD Engine → BBD Out.
 
@@ -61,7 +69,7 @@ Les moteurs existants et les identifiants historiques des paramètres sont conse
 
 **Instrument de sound design expérimental — Windows x64, portable et VST3.**
 
-[**BBD LAB 0.0.2 BÊTA POUR WINDOWS**](https://github.com/olivershadd-star/BBD-LAB/releases/tag/v0.0.2-beta)
+[**BBD LAB 0.0.3 BÊTA POUR WINDOWS**](https://github.com/olivershadd-star/BBD-LAB/releases/tag/v0.0.3-beta)
 
 [Versions](https://github.com/olivershadd-star/BBD-LAB/releases) · [Mode d’emploi](docs/MODE_EMPLOI.md) · [Compilation et tests](https://github.com/olivershadd-star/BBD-LAB/actions)
 

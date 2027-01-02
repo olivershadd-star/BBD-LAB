@@ -133,7 +133,73 @@ jobs:
           make_latest: "false"
           files: Livraison/*.zip
           body: |
-            **BBD Lab 0.0.2 bêta** · Laboratoire basé sur MODULAR 1.16.8
-            BBD Exciter → BBD Engine → BBD Out. Choisir Onde et maintenir une note.
-            Extraire le ZIP puis ouvrir Standalone/BBD Lab.exe.
-            Le premier patch est détaillé dans docs/BBD-LAB.md.
+            **BBD Lab 0.0.3 bêta**
+            Nouveau : **MODULAR BBD**, un effet pour la Maschine+ : deux lignes BBD, frappe, filtre, saturation, espace.
+            Prendre `MODULAR-BBD-MaschinePlus-Linux-x64.zip` et suivre le LISEZ-MOI qu'il contient.
+            BBD Lab pour Windows garde le même son : extraire son ZIP puis ouvrir Standalone/BBD Lab.exe.
+
+  # MODULAR BBD : se construit en meme temps que Windows, puis s'ajoute a la version une fois publiee.
+  maschine:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - name: Recuperer les sources
+        uses: actions/checkout@v4
+      - name: Outils de compilation Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-12 libfreetype6-dev libfontconfig1-dev libx11-dev libxrandr-dev \
+            libxinerama-dev libxcursor-dev libxext-dev libasound2-dev
+      - name: Compiler MODULAR BBD et executer ses tests
+        run: |
+          set -e
+          cmake -S Maschine -B build-maschine -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc-12 \
+            -DCMAKE_CXX_COMPILER=g++-12
+          cmake --build build-maschine --target test_bbd ModularBbd_VST3 -j4
+          ctest --test-dir build-maschine --output-on-failure
+      - name: Verifier les regles de la Maschine+
+        run: |
+          set -e
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
+          unzip -o -q pv.zip
+          bundle=build-maschine/ModularBbd_artefacts/Release/VST3/MODULAR-BBD.vst3
+          so="$bundle/Contents/x86_64-linux/MODULAR-BBD.so"
+          glibc=$(objdump -T "$so" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
+          [ "$(printf '%s\nGLIBC_2.35\n' "$glibc" | sort -V | tail -1)" = "GLIBC_2.35" ]
+          if objdump -p "$so" | grep NEEDED | grep -qE 'libstdc\+\+|libasound|libjack|libcurl'; then
+            echo "Bibliotheque interdite"; exit 1
+          fi
+          ymm=$(objdump -d "$so" | grep -c '%ymm' || true)
+          [ "$ymm" = "0" ]
+          ./pluginval --strictness-level 8 --skip-gui-tests --validate-in-process --validate "$bundle"
+      - name: Preparer le ZIP Maschine+
+        run: |
+          set -e
+          version=$(sed -nE 's/^project\(BBDLab VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)-beta
+          stage="$RUNNER_TEMP/MODULAR-BBD-MaschinePlus-$version"
+          mkdir -p "$stage/MODULAR-BBD" Livraison
+          cp -r build-maschine/ModularBbd_artefacts/Release/VST3/*.vst3 "$stage/MODULAR-BBD/"
+          cp docs/MASCHINE_PLUS.md "$stage/LISEZ-MOI-MASCHINE-PLUS.md"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$stage/"
+          (cd "$RUNNER_TEMP" && zip -qr "$GITHUB_WORKSPACE/Livraison/MODULAR-BBD-MaschinePlus-Linux-x64.zip" \
+            "$(basename "$stage")")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MODULAR-BBD-MaschinePlus
+          path: Livraison/*.zip
+          if-no-files-found: error
+  maschine-release:
+    needs: [build, maschine]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MODULAR-BBD-MaschinePlus
+      - name: Ajouter le ZIP Maschine+ a la version (onglet Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(sed -nE 's/^project\(BBDLab VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)-beta"
+          gh release upload "$tag" MODULAR-BBD-MaschinePlus-Linux-x64.zip --clobber
